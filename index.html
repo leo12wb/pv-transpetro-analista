@@ -267,7 +267,10 @@ header{background:linear-gradient(135deg,#001e4d,#0057b8,#0a6ed1);padding:18px 2
         <span class="quiz-badge qbadge-tema" id="q-tema"></span>
         <span class="quiz-badge qbadge-num" id="q-num"></span>
       </div>
-      <div class="quiz-pergunta" id="q-pergunta"></div>
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:16px">
+        <div class="quiz-pergunta" id="q-pergunta" style="margin-bottom:0;flex:1"></div>
+        <button onclick="falarPerguntaQuiz()" title="Ouvir pergunta" style="flex-shrink:0;background:var(--sap-primary);border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;margin-top:2px">🔊</button>
+      </div>
       <div class="quiz-ops" id="q-ops"></div>
       <div class="quiz-explicacao" id="q-exp"></div>
       <div class="quiz-nav">
@@ -291,7 +294,10 @@ header{background:linear-gradient(135deg,#001e4d,#0057b8,#0a6ed1);padding:18px 2
       </div>
       <div id="ex-corpo">
         <div class="ex-secao-label" id="ex-sec-label"></div>
-        <div class="ex-pergunta" id="ex-pergunta"></div>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px">
+          <div class="ex-pergunta" id="ex-pergunta" style="margin-bottom:0;flex:1"></div>
+          <button onclick="falarPerguntaExame()" title="Ouvir pergunta" style="flex-shrink:0;background:var(--sap-primary);border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;margin-top:2px">🔊</button>
+        </div>
         <div class="ex-ops" id="ex-ops"></div>
         <div class="ex-explicacao" id="ex-exp"></div>
         <div class="ex-nav">
@@ -1009,6 +1015,14 @@ function falarCard(){
   const virado = document.getElementById('flash-inner').classList.contains('virado');
   const txt = virado ? document.getElementById('flash-def').textContent : document.getElementById('flash-termo').textContent;
   falar(txt);
+}
+
+function falarPerguntaQuiz(){
+  falar(document.getElementById('q-pergunta').textContent);
+}
+
+function falarPerguntaExame(){
+  falar(document.getElementById('ex-pergunta').textContent);
 }
 
 // ===================== TABS =====================
