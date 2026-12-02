@@ -171,6 +171,17 @@ header{background:linear-gradient(135deg,#001e4d,#0057b8,#0a6ed1);padding:18px 2
   .hdr-titles h1{font-size:.95rem}
   .tab{padding:10px 12px;font-size:.76rem}
 }
+/* MINI SIMULADOS */
+.mini-lista{display:grid;gap:10px}
+.mini-card{background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-left:5px solid var(--sap-primary)}
+.mini-card .mini-info h3{font-size:.88rem;font-weight:700;margin-bottom:3px}
+.mini-card .mini-info p{font-size:.74rem;color:var(--muted)}
+.badge-prio{display:inline-block;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:5px}
+.badge-prio-muitoalta{background:#dc2626;color:#fff}
+.badge-prio-alta{background:#d97706;color:#fff}
+.mini-ativo{display:none}.mini-ativo.show{display:block}
+.mini-progresso{background:var(--border);border-radius:4px;height:6px;margin-bottom:14px;overflow:hidden}
+.mini-prog-bar{background:var(--sap-primary);height:100%;transition:width .3s}
 </style>
 </head>
 <body>
@@ -201,6 +212,7 @@ header{background:linear-gradient(135deg,#001e4d,#0057b8,#0a6ed1);padding:18px 2
     <div class="tab" onclick="mudarTab('mapa',this)">🗺️ Mapa</div>
     <div class="tab" onclick="mudarTab('quiz',this)">❓ Quiz</div>
     <div class="tab" onclick="mudarTab('simulados',this)">📝 Simulados</div>
+    <div class="tab" onclick="mudarTab('mini',this)">🎯 Mini Simulados</div>
     <div class="tab" onclick="mudarTab('relatorio',this)">📊 Relatório</div>
   </div>
 </div>
@@ -313,6 +325,37 @@ header{background:linear-gradient(135deg,#001e4d,#0057b8,#0a6ed1);padding:18px 2
         <div class="ex-res-label" id="ex-res-label"></div>
         <div id="ex-res-parcial" style="font-size:.8rem;color:#d97706;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 14px;margin-bottom:16px;display:none"></div>
         <button onclick="voltarExames()" style="padding:10px 24px;border-radius:8px;border:none;background:var(--sap-primary);color:#fff;font-weight:600;cursor:pointer">Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI SIMULADOS -->
+  <div id="sec-mini" class="secao">
+    <div id="mini-lista" class="mini-lista"></div>
+    <div id="mini-ativo" class="mini-ativo">
+      <div class="ex-header">
+        <h2 id="mini-titulo"></h2>
+        <p id="mini-subtitulo"></p>
+      </div>
+      <div id="mini-corpo">
+        <div class="mini-progresso"><div class="mini-prog-bar" id="mini-prog-bar"></div></div>
+        <div class="ex-secao-label" id="mini-sec-label"></div>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px">
+          <div class="ex-pergunta" id="mini-pergunta" style="margin-bottom:0;flex:1"></div>
+          <button onclick="falarMini()" title="Ouvir" style="flex-shrink:0;background:var(--sap-primary);border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;margin-top:2px">🔊</button>
+        </div>
+        <div class="ex-ops" id="mini-ops"></div>
+        <div class="ex-explicacao" id="mini-exp"></div>
+        <div class="ex-nav">
+          <button class="btn-ex-voltar" onclick="voltarMini()">← Sair</button>
+          <button class="btn-ex-prox" id="btn-mini-prox" onclick="avancarMini()" style="display:none">Próxima →</button>
+        </div>
+      </div>
+      <div class="ex-resultado" id="mini-resultado">
+        <div class="ex-res-num" id="mini-res-num"></div>
+        <div class="ex-res-label" id="mini-res-label"></div>
+        <div id="mini-res-revisao" style="text-align:left;margin-top:16px;max-height:400px;overflow-y:auto"></div>
+        <button onclick="voltarMini()" style="margin-top:16px;padding:10px 24px;border-radius:8px;border:none;background:var(--sap-primary);color:#fff;font-weight:600;cursor:pointer">Voltar</button>
       </div>
     </div>
   </div>
@@ -1034,6 +1077,7 @@ function mudarTab(id, el){
   if(id==='relatorio') mostrarRelatorio();
   if(id==='simulados') renderExamesList();
   if(id==='mapa') renderMapa();
+  if(id==='mini') renderMiniList();
 }
 
 // ===================== RESUMO =====================
@@ -1393,6 +1437,235 @@ function limparDados(){
     mostrarRelatorio();
     toast('Dados apagados!');
   }
+}
+
+// ===================== MINI SIMULADOS =====================
+const MINI_DATA = [
+  {
+    id:'ms1',titulo:'Mini 1 – ERP: Fundamentos',subtitulo:'Conceitos, objetivos, vantagens e desvantagens de ERP',prio:'MUITO ALTA',
+    qs:[
+      {q:"Um sistema ERP (Enterprise Resource Planning) é definido como:",ops:["Software específico para gestão de projetos de TI","Sistema integrado de gestão empresarial que unifica processos de negócio em uma base de dados única e compartilhada","Sistema de e-mail corporativo para comunicação entre departamentos","Ferramenta exclusiva de Business Intelligence e relatórios gerenciais"],g:1,exp:"ERP integra todos os processos de negócio da organização em uma única plataforma com base de dados centralizada — eliminando ilhas de informação e redundâncias."},
+      {q:"Qual é o principal objetivo estratégico de uma implantação de ERP?",ops:["Reduzir o quadro de funcionários de TI","Integrar os processos de negócio e fornecer informações em tempo real para suporte à decisão","Substituir todos os sistemas legados por soluções desenvolvidas internamente","Automatizar exclusivamente o processo de folha de pagamento"],g:1,exp:"O ERP objetiva integrar processos, eliminar retrabalho, fornecer visibilidade em tempo real e suportar a tomada de decisão com informações confiáveis."},
+      {q:"Qual das seguintes é uma VANTAGEM reconhecida na implantação de um sistema ERP?",ops:["Baixo custo de licenciamento e implementação","Flexibilidade total para customizações sem impacto no upgrade","Eliminação de redundância de dados e integração dos processos em tempo real","Independência completa de fornecedor (vendor lock-in zero)"],g:2,exp:"A principal vantagem do ERP é a integração: dado inserido uma vez fica disponível para todos os módulos, eliminando redundância e retrabalho."},
+      {q:"Qual das seguintes é uma DESVANTAGEM reconhecida de sistemas ERP?",ops:["Dificuldade de integração entre departamentos da empresa","Alto custo total de propriedade (TCO): licença, implementação, treinamento e manutenção","Incapacidade de gerar relatórios gerenciais e financeiros","Ausência de suporte a processos de compras e vendas"],g:1,exp:"O alto TCO é a principal desvantagem do ERP: custos de licença, consultoria de implementação, infraestrutura, treinamento e manutenção/upgrades contínuos."},
+      {q:"A abordagem de implantação 'Big Bang' em projetos ERP caracteriza-se por:",ops:["Implantação gradual módulo a módulo, em fases ao longo de anos","Implantação simultânea de todos os módulos e unidades na data de go-live","Implantação apenas dos módulos financeiros no primeiro ciclo","Manutenção do sistema legado em paralelo por tempo indefinido"],g:1,exp:"Big Bang: todos os módulos entram em produção simultaneamente, em uma única data de go-live. Risco elevado, mas entrega benefícios integrais rapidamente."},
+      {q:"No contexto de implantação ERP, a diferença entre 'parametrização' e 'customização' é:",ops:["São sinônimos; ambas descrevem modificações no código-fonte","Parametrização ajusta o sistema dentro das opções previstas pelo fabricante; customização envolve desenvolvimento adicional (modificação de código ou criação de novos programas)","Customização é mais barata e rápida que parametrização","Parametrização é realizada apenas por desenvolvedores ABAP"],g:1,exp:"Parametrização: configuração via IMG (sem alterar código). Customização: desenvolvimento adicional (user exits, BADIs, z-reports). Parametrização é preferível: não impacta upgrades."},
+      {q:"O fenômeno de 'vendor lock-in' em sistemas ERP refere-se a:",ops:["A obrigação contratual de treinar todos os funcionários","A dependência criada em relação ao fornecedor do ERP, tornando a migração para outro sistema muito cara e complexa","A limitação de número de usuários simultâneos imposta por licença","A impossibilidade técnica de integrar o ERP com sistemas externos"],g:1,exp:"Vendor lock-in: a empresa fica 'presa' ao fornecedor devido ao alto custo de migração (dados, integrações, treinamento), reduzindo o poder de negociação."},
+      {q:"O conceito de 'melhores práticas de mercado' (best practices) em um ERP significa que:",ops:["O ERP só funciona em empresas do mesmo setor de seu fabricante","O sistema traz embutido modelos de processos testados em diversas empresas, que podem ser adotados como referência","O ERP impede qualquer customização de processos","As melhores práticas são definidas exclusivamente pelos consultores de implementação"],g:1,exp:"Os ERPs são desenvolvidos com base em processos de empresas líderes de mercado. Adotar as best practices do ERP costuma ser mais econômico do que customizar."},
+      {q:"Em relação ao ERP na nuvem (Cloud ERP / SaaS), qual é a principal diferença em relação ao modelo on-premise?",ops:["O Cloud ERP não permite integração com outros sistemas","No Cloud ERP, a infraestrutura e manutenção são responsabilidade do fornecedor; no on-premise, da própria empresa","O Cloud ERP tem custo inicial (CapEx) maior que o on-premise","O Cloud ERP não suporta customizações de qualquer tipo"],g:1,exp:"Cloud ERP: infraestrutura e upgrades são responsabilidade do fornecedor. Modelo OpEx. Implantação mais rápida. On-premise: empresa controla a infraestrutura com maior custo operacional (CapEx)."},
+      {q:"O Retorno sobre Investimento (ROI) de um projeto ERP é geralmente afetado negativamente por:",ops:["Redução de retrabalho e redundância de dados","Integração de processos e eliminação de sistemas legados","Escopo mal definido, resistência dos usuários e subestimação dos custos de implementação","Adoção das melhores práticas do mercado embutidas no sistema"],g:2,exp:"O ROI de projetos ERP é comprometido por: scope creep, resistência à mudança, subestimação de custos de treinamento e consultoria, alta taxa de customização e migração de dados problemática."}
+    ]
+  },
+  {
+    id:'ms2',titulo:'Mini 2 – SAP Módulos: FI, CO, MM, SD, HCM',subtitulo:'Processos e transações dos principais módulos SAP ERP',prio:'MUITO ALTA',
+    qs:[
+      {q:"No SAP FI, a diferença entre 'Contas a Pagar' (AP) e 'Contas a Receber' (AR) é:",ops:["AP registra pagamentos recebidos de clientes; AR registra pagamentos feitos a fornecedores","AP registra obrigações com fornecedores (faturas a pagar); AR registra direitos com clientes (faturas a receber)","AP e AR são sinônimos no contexto SAP FI","AP pertence ao módulo MM; AR pertence ao módulo SD"],g:1,exp:"AP (FI-AP): gestão de contas a pagar — faturas de fornecedores e pagamentos. AR (FI-AR): gestão de contas a receber — faturas de clientes e cobranças. Ambos são sublivros do razão geral (GL)."},
+      {q:"No SAP CO, qual objeto coleta custos de projetos internos de capital e é liquidado ao ativo imobilizado ao final?",ops:["Centro de Custo (Cost Center)","Elemento de Custo (Cost Element)","Ordem Interna de investimento","Centro de Lucro (Profit Center)"],g:2,exp:"Ordem Interna de Investimento: coleta todos os custos de um projeto de capital durante sua execução. Ao concluir, é liquidada para um ativo imobilizado no FI-AA, capitalizando os custos."},
+      {q:"No SAP MM, o 'MRP' (Material Requirements Planning) é executado para:",ops:["Calcular automaticamente o preço de venda dos materiais","Determinar necessidades de materiais e gerar propostas de suprimento (requisições ou ordens planejadas) com base na demanda e estoques","Registrar entradas e saídas de estoque no depósito","Realizar a verificação de faturas de fornecedores"],g:1,exp:"MRP no SAP MM: calcula necessidades líquidas de material (demanda – estoque – ordens em aberto) e gera automaticamente propostas de suprimento."},
+      {q:"No módulo SAP SD, a 'Pricing Procedure' define:",ops:["O roteiro de aprovação de pedidos de venda","A sequência de condições de preço (preço base, descontos, impostos, fretes) aplicada automaticamente nos documentos de venda","Os parceiros de negócio de cada cliente","Os tipos de remessa disponíveis para cada rota"],g:1,exp:"Pricing Procedure: define a sequência e regras de cálculo do preço em documentos SD. Cada condition type (preço, desconto, imposto) é buscado em condition records. Resultado: preço final calculado automaticamente."},
+      {q:"No SAP HCM, os 'Infotipos' são:",ops:["Relatórios gerenciais de RH gerados automaticamente","Unidades de armazenamento de informações do colaborador, organizadas por tipo (dados pessoais, admissão, salário, férias)","Tipos de lançamento contábil para a folha de pagamento","Categorias de benefícios disponíveis para os funcionários"],g:1,exp:"Infotipos (IT): estrutura de armazenamento de dados de RH com validade temporal. Ex: IT0001 (dados organizacionais), IT0002 (dados pessoais), IT0008 (salário básico). Manutenção via PA30."},
+      {q:"No processo P2P do SAP MM, o documento MIRO é utilizado para:",ops:["Criar um pedido de compra para um fornecedor","Registrar a entrada de mercadoria no depósito","Realizar a verificação e registro de fatura do fornecedor (invoice verification)","Aprovar uma requisição de compra pendente"],g:2,exp:"MIRO: registra e verifica a fatura do fornecedor contra o pedido de compra e a entrada de mercadoria (3-way match: PO + GR + Invoice). Gera o documento FI de contas a pagar."},
+      {q:"No SAP CO-PA (Profitability Analysis), qual é o objeto de análise central?",ops:["Centro de Custo","Segmento de Rentabilidade (combinação de dimensões como cliente, produto, região, canal)","Ordem de Produção","Localização Funcional do PM"],g:1,exp:"CO-PA analisa a rentabilidade por segmentos de mercado definidos pelas dimensões do negócio (cliente, produto, região, canal de venda). Integra receitas (SD) e custos (CO/MM) por segmento."},
+      {q:"No SAP HCM, a estrutura organizacional é representada por objetos como:",ops:["Apenas cargos e funcionários, sem hierarquia definida","Unidade Organizacional (O), Cargo (C), Posição (S) e Pessoa (P) relacionados em hierarquia","Apenas planta e depósito, herdados do módulo MM","Centro de custo e elemento de custo, herdados do módulo CO"],g:1,exp:"OM – Organizational Management: Unidade Organizacional (O) = departamento; Cargo (C) = Job description genérico; Posição (S) = vaga individual; Pessoa (P) = colaborador. Relacionados via PP01/PPOC."},
+      {q:"No SAP SD, a integração com o módulo FI ocorre principalmente no momento de:",ops:["Criação do pedido de venda (VA01)","Criação da remessa (VL01N)","Emissão da fatura de venda (VF01/VF02) — que gera automaticamente o documento contábil","Aprovação do crédito do cliente"],g:2,exp:"A fatura de venda no SD gera automaticamente o documento contábil no FI via conta de reconciliação. Lança débito em Contas a Receber (FI-AR) e crédito em Receita (FI-GL)."},
+      {q:"No SAP FI, o 'documento de estorno' (Reversal Document) é criado quando:",ops:["Um fornecedor solicita desconto adicional após o pagamento","É necessário cancelar/anular um lançamento contábil já postado, gerando um contra-lançamento com sinal oposto","Um pedido de compra é cancelado antes da entrada de mercadoria","Um relatório financeiro apresenta erro de formatação"],g:1,exp:"Estorno FI: cancela um documento contábil já postado criando um novo documento com os valores invertidos. O documento original permanece no sistema para auditoria. Realizado via FB08."}
+    ]
+  },
+  {
+    id:'ms3',titulo:'Mini 3 – Engenharia de Requisitos',subtitulo:'Tipos, elicitação, análise, MoSCoW e User Stories',prio:'MUITO ALTA',
+    qs:[
+      {q:"'Análise de Requisitos' se diferencia da 'Elicitação de Requisitos' porque:",ops:["São etapas idênticas do processo de requisitos","Elicitação coleta/descobre os requisitos junto aos stakeholders; Análise estrutura, refina e resolve conflitos entre os requisitos levantados","A análise precede a elicitação no ciclo de desenvolvimento","Elicitação é feita por desenvolvedores; análise por usuários finais"],g:1,exp:"Elicitação: descoberta de requisitos junto a stakeholders (entrevistas, workshops, observação). Análise: processamento dos requisitos brutos — identificação de conflitos, ambiguidades, lacunas; priorização e negociação."},
+      {q:"Os requisitos de qualidade de software definidos pela ISO/IEC 25010 incluem:",ops:["Apenas desempenho e segurança","Adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade, segurança, manutenibilidade e portabilidade","Apenas os requisitos funcionais do sistema","Critérios exclusivos de aceitação de testes"],g:1,exp:"ISO/IEC 25010 define 8 características de qualidade (atributos não funcionais): Adequação Funcional, Eficiência de Desempenho, Compatibilidade, Usabilidade, Confiabilidade, Segurança, Manutenibilidade e Portabilidade."},
+      {q:"A técnica de 'Prototipagem' na elicitação de requisitos é mais indicada quando:",ops:["Os requisitos são completamente conhecidos e bem documentados desde o início","Os usuários têm dificuldade de articular claramente suas necessidades, e um protótipo visual facilita a identificação e validação dos requisitos","O projeto tem orçamento ilimitado e prazo extenso","Os stakeholders estão geograficamente dispersos e sem acesso à internet"],g:1,exp:"Prototipagem: criação de modelos visuais (wireframes, mockups) para concretizar conceitos abstratos. Usuários reagem melhor a algo tangível. Reduz o risco de requisitos mal compreendidos."},
+      {q:"A 'rastreabilidade de requisitos' (Requirements Traceability) é importante porque:",ops:["Permite calcular automaticamente o custo de desenvolvimento de cada requisito","Permite rastrear cada requisito desde sua origem até os artefatos que o implementam (design, código, testes), facilitando análise de impacto de mudanças","Elimina a necessidade de documentação de requisitos em projetos ágeis","É obrigatória apenas em projetos governamentais com auditoria"],g:1,exp:"Rastreabilidade: capacidade de rastrear a vida de um requisito bidireccionalmente. Essencial para análise de impacto (mudança em R1 afeta quais testes?), auditoria e validação de cobertura."},
+      {q:"Na técnica MoSCoW de priorização, os requisitos 'Should Have' são definidos como:",ops:["Requisitos obrigatórios — o sistema não pode ser entregue sem eles","Requisitos importantes mas não críticos — deveriam estar na entrega mas pode-se negociar se necessário","Requisitos opcionais de baixo valor — poderão ser incluídos se houver tempo","Requisitos que serão descartados definitivamente do escopo"],g:1,exp:"MoSCoW: Must Have (obrigatório), Should Have (importante, negociável), Could Have (desejável, baixo impacto), Won't Have (fora do escopo desta entrega). Usado para priorizar backlog com stakeholders."},
+      {q:"O Documento de Especificação de Requisitos (SRS) segundo o padrão IEEE 830 deve ser:",ops:["Informal e sucinto para agilizar o processo de desenvolvimento","Correto, não ambíguo, completo, consistente, classificado por importância, verificável, modificável e rastreável","Escrito exclusivamente em linguagem de programação de alto nível","Produzido apenas após a conclusão do design arquitetural"],g:1,exp:"IEEE 830: Correto, Não Ambíguo, Completo, Consistente, Classificado, Verificável, Modificável e Rastreável. Esses atributos garantem que o SRS seja utilizável como base de desenvolvimento e teste."},
+      {q:"A 'Análise de Pontos de Função' (APF) em Engenharia de Requisitos é utilizada para:",ops:["Verificar a qualidade do código-fonte após o desenvolvimento","Estimar o tamanho funcional do software com base nos requisitos, independente da tecnologia de implementação","Modelar os casos de uso em diagramas UML","Definir a arquitetura de microsserviços do sistema"],g:1,exp:"APF (IFPUG): mede o tamanho funcional do software contando Pontos de Função (entradas, saídas, consultas, arquivos lógicos internos, arquivos de interface externos). Base para estimativa de esforço e custo independente de tecnologia."},
+      {q:"Qual técnica de elicitação é mais adequada para identificar problemas em um processo existente, observando o usuário em seu ambiente sem interferir?",ops:["Entrevista estruturada","Questionário eletrônico","Etnografia (observação participante)","Prototipagem de alta fidelidade"],g:2,exp:"Etnografia/Observação: o analista observa os usuários trabalhando em seu ambiente natural, sem interferir. Captura requisitos implícitos (que os usuários fazem sem perceber) e problemas reais do processo."},
+      {q:"Em projetos ágeis, os 'Critérios de Aceitação' de uma User Story servem para:",ops:["Definir o custo de desenvolvimento de cada funcionalidade","Especificar as condições que devem ser satisfeitas para que a User Story seja considerada 'pronta' (Done), permitindo validação objetiva","Determinar a prioridade da história no Product Backlog","Estimar a velocidade do time de desenvolvimento"],g:1,exp:"Critérios de Aceitação: condições concretas e testáveis que definem o comportamento esperado. Escritos no formato Gherkin (Dado-Quando-Então) para BDD. São a base dos testes de aceitação."},
+      {q:"O gerenciamento de mudanças de requisitos é necessário porque:",ops:["Requisitos nunca mudam após a fase de levantamento","Mudanças de requisitos são inevitáveis e devem ser controladas para avaliar impacto, obter aprovação e manter rastreabilidade","A análise de impacto é realizada automaticamente pelas ferramentas de modelagem UML","Apenas projetos waterfall necessitam de controle de mudanças"],g:1,exp:"Requisitos são voláteis — mudam por evolução do negócio, feedback de usuários, mudanças regulatórias. Um processo formal avalia o impacto, obtém aprovação do CCB e atualiza a rastreabilidade. Sem controle, o scope creep compromete o projeto."}
+    ]
+  },
+  {
+    id:'ms4',titulo:'Mini 4 – UML e BPMN',subtitulo:'Diagramas UML 2.5 e modelagem de processos com BPMN',prio:'MUITO ALTA',
+    qs:[
+      {q:"A UML 2.5 organiza seus diagramas em duas categorias principais:",ops:["Diagramas Estáticos e Diagramas Comportamentais","Diagramas de Estrutura (aspectos estáticos) e Diagramas de Comportamento (aspectos dinâmicos)","Diagramas de Análise e Diagramas de Design","Diagramas de Alto Nível e Diagramas de Baixo Nível"],g:1,exp:"UML 2.5: Diagramas de Estrutura (Class, Object, Component, Deployment, Package...) e Diagramas de Comportamento (Use Case, Activity, State Machine, Sequence...). Total: 14 diagramas oficiais."},
+      {q:"No Diagrama de Casos de Uso UML, o relacionamento '<<include>>' indica que:",ops:["O caso de uso base PODE opcionalmente incluir o comportamento do caso incluído","O caso de uso base SEMPRE inclui o comportamento do caso incluído como parte obrigatória de sua execução","O caso de uso incluído herda o comportamento do caso base","Os dois casos de uso são mutuamente exclusivos"],g:1,exp:"<<include>>: o caso de uso base sempre invoca o caso incluído (relação obrigatória). Usado para fatorar comportamento comum entre múltiplos casos de uso (DRY). Diferente de <<extend>> (opcional/condicional)."},
+      {q:"No Diagrama de Classes UML, a visibilidade '+', '-' e '#' define:",ops:["A ordem de criação dos objetos na memória","O nível de acesso aos atributos e métodos da classe por outras classes","A prioridade de execução dos métodos","O tipo de dado retornado por cada método"],g:1,exp:"Visibilidade em UML: '+' público (acessível por qualquer classe), '-' privado (acessível apenas pela própria classe), '#' protegido (acessível pela classe e suas subclasses), '~' pacote."},
+      {q:"No Diagrama de Sequência UML, a diferença entre mensagem SÍNCRONA e ASSÍNCRONA é:",ops:["Mensagem síncrona tem seta tracejada; assíncrona tem seta cheia","Mensagem síncrona (seta cheia com ponta preenchida): o emissor aguarda a resposta antes de continuar. Assíncrona (seta com ponta aberta): o emissor envia e continua sem aguardar resposta","Mensagem síncrona só pode ser usada em sistemas distribuídos","Não há diferença visual entre os dois tipos"],g:1,exp:"Síncrona (call): seta cheia fechada — emissor bloqueia e aguarda retorno. Assíncrona (send): seta com ponta aberta — emissor não aguarda. Resposta: seta tracejada. Essencial para modelar sistemas concorrentes e integração por mensageria."},
+      {q:"O Diagrama de Atividades UML é semanticamente mais próximo de:",ops:["Um diagrama de classes com herança","Um fluxograma com suporte a paralelismo (fork/join), swimlanes, object flows e tokens","Um diagrama de sequência sem lifelines","Um diagrama de componentes com dependências"],g:1,exp:"Diagrama de Atividades: baseado em redes de Petri. Fork (paralelismo), Join (sincronização), Swimlanes (responsabilidades). Usado para modelar processos de negócio, algoritmos e casos de uso."},
+      {q:"No Diagrama de Classes UML, o relacionamento de 'Realização' representa:",ops:["Uma herança entre duas classes concretas","A relação entre uma classe (ou componente) e uma interface que ela implementa","Uma dependência de uso (<<use>>) entre dois pacotes","Uma associação bidirecional com navegabilidade"],g:1,exp:"Realização: a classe concreta implementa os contratos definidos por uma interface. Representada por seta tracejada com ponta triangular aberta, apontando para a interface. Equivale ao 'implements' em Java/C#."},
+      {q:"Os quatro elementos fundamentais do BPMN são:",ops:["Atores, Casos de Uso, Relacionamentos e Notas","Eventos, Atividades, Gateways e Fluxos de Sequência","Swimlanes, Artefatos, Pools e Raias","Dados, Decisões, Processos e Subprocessos"],g:1,exp:"Os 4 elementos core do BPMN: Eventos (círculos), Atividades (retângulos), Gateways (losangos) e Fluxos de Sequência (setas sólidas). Pools/Lanes e Artefatos são elementos estruturais adicionais."},
+      {q:"No BPMN, o Gateway XOR (Exclusivo) com múltiplas saídas é representado por:",ops:["Losango vazio sem marcador","Losango com símbolo + (cruz)","Losango com símbolo X ou símbolo de decisão","Losango com símbolo O (círculo)"],g:2,exp:"Gateway Exclusivo (XOR): losango com X interno. Apenas UM caminho é seguido. Gateway Paralelo (AND): losango com + (todos os caminhos). Gateway Inclusivo (OR): losango com O (um ou mais caminhos)."},
+      {q:"'Pool' e 'Lane' (Raia) no BPMN representam respectivamente:",ops:["Dois níveis de decomposição de atividades no mesmo processo","Pool: participante autônomo do processo com processo próprio; Lane: subdivisão dentro de um Pool para organizar responsabilidades (departamentos, papéis)","Pool: o processo principal; Lane: um subprocesso","Ambos representam a mesma coisa — apenas diferenciam o nível hierárquico"],g:1,exp:"Pool: participante independente (empresa, sistema, papel) com seu próprio processo. Comunicação entre Pools via Fluxo de Mensagem. Lane: subdivide um Pool para indicar quem (departamento, papel) é responsável pelas atividades."},
+      {q:"O 'Fluxo de Sequência' e o 'Fluxo de Mensagem' no BPMN diferem porque:",ops:["Fluxo de Mensagem conecta atividades dentro de um mesmo Pool; Fluxo de Sequência conecta Pools diferentes","Fluxo de Sequência conecta elementos DENTRO de um Pool (ordem do fluxo); Fluxo de Mensagem conecta elementos de POOLS DIFERENTES (comunicação entre participantes)","Ambos são equivalentes — a diferença é apenas estética","Fluxo de Mensagem usa seta sólida; Fluxo de Sequência usa seta tracejada"],g:1,exp:"Fluxo de Sequência (seta sólida): conecta objetos dentro do mesmo Pool — define a ordem de execução. Fluxo de Mensagem (seta tracejada com círculo na origem): cruza fronteiras de Pool — representa comunicação entre participantes distintos."}
+    ]
+  },
+  {
+    id:'ms5',titulo:'Mini 5 – Business Intelligence e OLAP',subtitulo:'BI, OLTP × OLAP, operações multidimensionais e KPIs',prio:'ALTA',
+    qs:[
+      {q:"Business Intelligence (BI) é definido como:",ops:["Um sistema de gestão de relacionamento com clientes","Um conjunto de processos, tecnologias e ferramentas que transformam dados brutos em informações significativas para apoio à decisão estratégica e tática","Um tipo específico de banco de dados relacional para transações","Uma metodologia ágil de desenvolvimento de software"],g:1,exp:"BI: coleta, integra, analisa e apresenta informações de negócio para suportar melhores decisões. Componentes: ETL, Data Warehouse, OLAP, Data Mining, Relatórios, Dashboards. Objetivo: transformar dados em vantagem competitiva."},
+      {q:"A principal diferença entre OLTP e OLAP é:",ops:["OLTP é mais moderno que OLAP","OLTP otimizado para transações rápidas e pontuais (inserção/atualização); OLAP otimizado para consultas analíticas complexas sobre grandes volumes de dados históricos","OLAP só funciona com bancos de dados NoSQL","OLTP e OLAP são termos diferentes para o mesmo tipo de sistema"],g:1,exp:"OLTP: muitas transações pequenas, leituras e escritas frequentes, dados correntes, normalizado (3FN). OLAP: poucas consultas complexas (agregações), leitura intensiva, dados históricos, desnormalizado (star/snowflake)."},
+      {q:"No OLAP, a operação de 'Drill-Down' consiste em:",ops:["Navegar para um nível de agregação mais alto (ex: de mês para ano)","Navegar para um nível de detalhe mais baixo em uma hierarquia de dimensão (ex: de ano para trimestre para mês)","Filtrar um cubo para visualizar apenas uma fatia de dimensão","Girar o cubo para reorganizar as dimensões nas linhas e colunas"],g:1,exp:"Drill-Down: aumenta o nível de detalhe — desce na hierarquia. Ex: Vendas por Ano → por Trimestre → por Mês. Roll-Up (Drill-Up): agregação, sobe na hierarquia."},
+      {q:"Um 'Dashboard' de BI difere de um 'Scorecard' (Balanced Scorecard) porque:",ops:["Dashboard e Scorecard são termos intercambiáveis","Dashboard apresenta KPIs operacionais em tempo real (monitoramento de performance atual); Scorecard monitora o progresso em direção a metas estratégicas de longo prazo com perspectivas balanceadas","Scorecard é uma ferramenta de TI; Dashboard é uma ferramenta de gestão","Dashboard só pode ser web-based; Scorecard é impresso"],g:1,exp:"Dashboard: painel com KPIs operacionais, foco em 'onde estamos agora'. Scorecard (BSC): monitora objetivos estratégicos em 4 perspectivas (Financeira, Clientes, Processos Internos, Aprendizado). Foco em 'estamos no caminho certo?'."},
+      {q:"Um KPI (Key Performance Indicator) válido para BI deve ser:",ops:["Qualitativo e baseado em percepção subjetiva","Específico, mensurável, atingível, relevante e temporal (SMART), além de diretamente vinculado a um objetivo estratégico","Genérico o suficiente para ser aplicado em qualquer negócio","Calculado apenas com dados externos de mercado"],g:1,exp:"KPI: métrica que mede o progresso em direção a um objetivo crítico. Critérios SMART: Específico, Mensurável, Atingível, Relevante, Temporal. Ex: 'Taxa de inadimplência < 2% até dez/2025'."},
+      {q:"O conceito de 'Big Data' é caracterizado pelos 5 Vs. Qual dos seguintes NÃO é um dos 5 Vs tradicionais?",ops:["Volume","Velocidade","Variedade","Virtualidade"],g:3,exp:"Os 5 Vs do Big Data: Volume, Velocidade, Variedade, Veracidade e Valor. 'Virtualidade' não é um V reconhecido. Algumas definições usam apenas 3 Vs originais (Volume, Velocidade, Variedade) de Gartner/Laney."},
+      {q:"Data Mining (Mineração de Dados) é a técnica que:",ops:["Consiste em extrair dados de sistemas legados para o Data Warehouse","Aplica algoritmos estatísticos e de machine learning para descobrir padrões, correlações e anomalias em grandes volumes de dados","Realiza a limpeza e transformação de dados no processo ETL","Cria visualizações interativas de dados para usuários finais"],g:1,exp:"Data Mining: processo de descoberta de padrões ocultos em grandes datasets usando algoritmos (classificação, clustering, associação, regressão, detecção de anomalias). Resultado: modelos preditivos ou descritivos para tomada de decisão."},
+      {q:"O Self-Service BI representa uma tendência em que:",ops:["O departamento de TI centraliza todas as consultas e relatórios de BI","Usuários de negócio podem criar seus próprios relatórios, análises e dashboards sem depender de TI, usando ferramentas visuais intuitivas","Os relatórios são gerados automaticamente sem intervenção humana","Apenas analistas de dados com conhecimento de SQL podem acessar os dados"],g:1,exp:"Self-Service BI (ex: Power BI, Tableau, Qlik): capacita usuários de negócio a explorar dados sem esperar por TI. TI define a governança (semântica, segurança, qualidade de dados); o negócio consome com autonomia."},
+      {q:"No OLAP, a operação 'Slice' consiste em:",ops:["Dividir o cubo em dois cubos menores e independentes","Selecionar um subconjunto do cubo fixando um valor específico para UMA dimensão, reduzindo o cubo em uma dimensão","Agregar todos os valores do cubo em uma única célula totalizadora","Exportar o cubo para formato tabular (CSV, Excel)"],g:1,exp:"Slice: aplica um filtro em uma dimensão com um valor específico, gerando um 'slice' (fatia) com uma dimensão a menos. Ex: cubo 3D (Tempo × Produto × Região) → Slice em Região = Nordeste → subcubo 2D."},
+      {q:"No OLAP, a operação 'Dice' consiste em:",ops:["Reduzir o cubo a uma única dimensão de análise","Selecionar um subcubo aplicando filtros em DUAS ou mais dimensões simultaneamente, mantendo o número de dimensões","Realizar drill down em todas as dimensões ao mesmo tempo","Excluir registros duplicados e inconsistentes do cubo"],g:1,exp:"Dice: seleciona um subcubo por múltiplos filtros em 2+ dimensões. Mantém a dimensionalidade. Diferente do Slice que reduz em 1 dimensão. Dice = múltiplos Slices simultâneos."}
+    ]
+  },
+  {
+    id:'ms6',titulo:'Mini 6 – Data Warehouse e ETL',subtitulo:'DW, Star/Snowflake Schema, ETL, SCD e Data Lake',prio:'ALTA',
+    qs:[
+      {q:"O processo ETL (Extract, Transform, Load) em BI tem como objetivo:",ops:["Substituir o banco de dados transacional pelo Data Warehouse","Extrair dados de sistemas de origem, transformá-los (limpeza, integração, enriquecimento) e carregá-los no Data Warehouse ou outro destino analítico","Executar consultas analíticas OLAP no Data Warehouse","Realizar backup dos sistemas OLTP para recuperação de desastres"],g:1,exp:"ETL: backbone da arquitetura de BI. E (Extract): conecta às fontes e extrai dados. T (Transform): limpa, padroniza, integra e enriquece. L (Load): carrega no destino (DW, Data Mart, ODS)."},
+      {q:"A diferença entre 'Full Load' e 'Incremental Load' no ETL é:",ops:["Full Load é mais rápido e eficiente que Incremental Load para grandes volumes","Full Load recarga TODOS os dados do zero a cada execução; Incremental Load carrega apenas os dados novos ou modificados desde a última carga","Incremental Load é usada apenas na primeira carga do DW","Full Load é a única opção em ambientes de near-real-time"],g:1,exp:"Full Load: recarga completa da tabela de destino. Simples, mas lento. Incremental Load: carrega apenas os deltas (inserções, atualizações, deleções) desde a última execução — mais eficiente. Baseado em: timestamp, sequence ID ou CDC."},
+      {q:"O CDC (Change Data Capture) é uma técnica de ETL que:",ops:["Realiza a carga completa dos dados a cada ciclo ETL","Captura apenas as mudanças (inserts, updates, deletes) ocorridas nos sistemas de origem em tempo real ou near-real-time, minimizando o impacto nas fontes","Verifica a qualidade dos dados após a carga no DW","Compara os dados do DW com os sistemas de origem para identificar discrepâncias"],g:1,exp:"CDC: captura alterações no banco de origem via log de transações (log-based CDC — menor impacto), triggers ou timestamps. Permite ETL near-real-time e incremental eficiente. Ferramentas: Debezium, Oracle GoldenGate."},
+      {q:"Bill Inmon define Data Warehouse como um repositório de dados caracterizado por ser:",ops:["Volátil, não integrado, orientado a processos e pontual","Orientado a assunto, integrado, não volátil e variante no tempo — para suporte à decisão gerencial","Apenas um banco de dados OLTP de alta disponibilidade","Um conjunto de Data Marts independentes sem integração central"],g:1,exp:"4 características do DW (Inmon): Orientado a Assunto (organizado por temas de negócio), Integrado (dados de múltiplas fontes padronizados), Não Volátil (dados históricos não modificados), Variante no Tempo (captura o histórico — 5 a 10 anos)."},
+      {q:"No esquema Star (Star Schema), a tabela FATO se diferencia das tabelas DIMENSÃO porque:",ops:["A tabela fato armazena atributos descritivos; as dimensões armazenam métricas","A tabela fato armazena métricas numéricas e chaves estrangeiras para as dimensões; as dimensões armazenam atributos descritivos para análise e filtro","A tabela fato é normalizada; as dimensões são desnormalizadas","As dimensões são obrigatoriamente mais volumosas que a tabela fato"],g:1,exp:"Tabela Fato: dados numéricos mensuráveis (valor_venda, qtd_unidades, custo) + FKs para dimensões. Tabela Dimensão: atributos descritivos (nome_produto, categoria, hierarquias) para slicing/dicing."},
+      {q:"A principal diferença entre Star Schema e Snowflake Schema é:",ops:["Star Schema usa banco NoSQL; Snowflake usa banco relacional","Star Schema: dimensões desnormalizadas (planas) — melhor performance de query; Snowflake Schema: dimensões normalizadas em múltiplas tabelas — menor redundância, mas mais JOINs","Snowflake Schema é exclusivo para ambientes de Big Data","Star Schema suporta apenas 4 dimensões; Snowflake suporta ilimitadas"],g:1,exp:"Star Schema: dimensões flat (desnormalizadas) — query mais simples (menos JOINs), carregamento mais simples, espaço maior. Snowflake: mais normalizado, mais JOINs. Star é preferido em DW (Kimball)."},
+      {q:"As 'Slowly Changing Dimensions' (SCD) no Data Warehouse referem-se a:",ops:["Dimensões com alto volume de dados que demoram a ser carregadas","A necessidade de rastrear como os atributos de uma dimensão mudam ao longo do tempo","Dimensões que são atualizadas apenas uma vez por ano","Um tipo de erro de qualidade de dados no processo ETL"],g:1,exp:"SCD (Kimball): como tratar mudanças em atributos de dimensão. Tipo 1: sobrescreve (perde histórico). Tipo 2: cria nova linha com data de início/fim (preserva histórico completo — mais comum). Tipo 3: adiciona coluna 'valor anterior'."},
+      {q:"Um 'Data Lake' se diferencia de um 'Data Warehouse' principalmente porque:",ops:["Data Lake armazena apenas dados relacionais estruturados","Data Lake armazena dados em formato bruto/nativo (estruturado, semiestruturado e não estruturado) sem schema predefinido (schema-on-read), com baixo custo — DW exige schema definido na carga (schema-on-write)","Data Lake só pode ser consultado por cientistas de dados com Python","Data Warehouse está sendo substituído pelo Data Lake em todas as organizações"],g:1,exp:"Data Lake: schema-on-read, todos os tipos de dados (logs, imagens, JSON, Parquet, CSV). Data Warehouse: schema-on-write, dados transformados e modelados, otimizado para SQL analítico. Data Lakehouse: arquitetura híbrida (Delta Lake, Iceberg)."},
+      {q:"O padrão ELT (Extract, Load, Transform) difere do ETL tradicional porque:",ops:["No ELT, a transformação é feita antes da extração","No ELT, os dados são carregados BRUTOS no destino PRIMEIRO e depois transformados no próprio ambiente de destino — aproveitando o poder de processamento do SGBD moderno (ex: SAP HANA, Snowflake, BigQuery)","ELT é mais antigo que ETL e foi substituído por ele","ELT elimina completamente a etapa de limpeza de dados"],g:1,exp:"ELT: carrega dados brutos primeiro, transforma depois — aproveitando o poder de processamento massivo de DWs em nuvem (Snowflake, BigQuery, Redshift) ou in-memory (HANA). Tendência em arquiteturas modernas com Data Lakes."},
+      {q:"Na SCD Tipo 2, mudanças em atributos de dimensão são tratadas por meio de:",ops:["Sobrescrever o valor antigo com o novo (sem histórico)","Inserir novo registro com o valor novo + datas de vigência, mantendo o registro antigo para histórico","Criar uma coluna adicional para armazenar apenas o valor anterior","Ignorar completamente a mudança e manter o valor original"],g:1,exp:"SCD Tipo 2: insere novo registro — surrogate key nova, colunas DATA_INICIO e DATA_FIM (ou FLAG_ATUAL). Mantém histórico completo. SCD Tipo 2 é o mais comum em DW quando análise histórica é necessária."}
+    ]
+  },
+  {
+    id:'ms7',titulo:'Mini 7 – MER e Banco de Dados',subtitulo:'Modelagem ER, SQL, normalização e SAP HANA',prio:'MUITO ALTA',
+    qs:[
+      {q:"No MER, uma entidade fraca é caracterizada por:",ops:["Ter chave primária própria independente de qualquer outra entidade","Depender de uma entidade forte para existir, não possuindo identificador próprio suficiente sem ela","Não participar de nenhum relacionamento no diagrama","Ter cardinalidade máxima obrigatoriamente 1:1"],g:1,exp:"Entidade fraca não possui identificador próprio suficiente — precisa da chave da entidade forte combinada com seu discriminador. Ex.: 'Item de Pedido' depende de 'Pedido'. No DER: retângulo duplo; relacionamento identificador: losango duplo."},
+      {q:"No MER, o conceito de cardinalidade refere-se a:",ops:["O número total de atributos de uma entidade","O número mínimo e máximo de instâncias de uma entidade que podem se associar a instâncias de outra em um relacionamento","O grau de normalização das tabelas do banco de dados","A quantidade total de relacionamentos em um diagrama"],g:1,exp:"Cardinalidade define a proporção de participação entre entidades: 1:1, 1:N ou M:N. A cardinalidade mínima (0 ou 1) indica participação parcial ou total; a máxima (1 ou N) indica o teto de associações."},
+      {q:"Um atributo multivalorado no MER é aquele que:",ops:["Assume apenas um valor por instância de entidade","Pode assumir mais de um valor para uma única instância de entidade (ex.: vários telefones de uma pessoa)","É calculado a partir de outros atributos armazenados","Não pode ser nulo em nenhuma circunstância"],g:1,exp:"Atributo multivalorado: representado por elipse dupla no DER de Chen. No modelo relacional, implementado como tabela separada com FK para a entidade principal."},
+      {q:"No DER (Diagrama Entidade-Relacionamento), os relacionamentos são representados por:",ops:["Retângulos simples","Elipses simples","Losangos (diamantes)","Círculos"],g:2,exp:"No DER de Chen: Entidades = retângulos; Atributos = elipses; Relacionamentos = losangos; Atributo-chave = elipse com atributo sublinhado; Entidade fraca = retângulo duplo; Atributo multivalorado = elipse dupla; Atributo derivado = elipse tracejada."},
+      {q:"Qual notação representa a chave primária de uma entidade no DER original de Chen?",ops:["O atributo é colocado dentro de um retângulo duplo","O atributo é escrito em negrito e maiúsculas","O nome do atributo é sublinhado dentro da elipse","O atributo é representado por uma elipse dupla"],g:2,exp:"No DER de Chen, o atributo-chave (chave primária) é identificado pelo sublinhado no nome do atributo dentro da elipse. Elipse dupla = atributo multivalorado. Elipse tracejada = atributo derivado."},
+      {q:"Em SQL, qual cláusula é usada para filtrar grupos após uma agregação com GROUP BY?",ops:["WHERE","HAVING","FILTER","AND"],g:1,exp:"HAVING filtra grupos criados pelo GROUP BY. WHERE filtra linhas antes da agregação. Ex: SELECT dept, COUNT(*) FROM emp GROUP BY dept HAVING COUNT(*) > 5 — retorna apenas departamentos com mais de 5 empregados."},
+      {q:"Em SQL, qual tipo de JOIN retorna TODOS os registros da tabela da esquerda e apenas os registros correspondentes da direita (sem correspondência recebem NULL)?",ops:["INNER JOIN","RIGHT OUTER JOIN","LEFT OUTER JOIN","CROSS JOIN"],g:2,exp:"LEFT OUTER JOIN: retorna todas as linhas da tabela LEFT + linhas correspondentes da RIGHT. Onde não há correspondência na RIGHT, os campos ficam NULL. Útil para 'encontrar registros sem par' (WHERE right.col IS NULL)."},
+      {q:"Uma tabela está na 2FN (Segunda Forma Normal) quando está na 1FN E:",ops:["Todos os atributos dependem transitivamente da chave primária","Nenhum atributo não-chave possui dependência parcial da chave primária (aplica-se a chaves compostas)","Não existem dependências funcionais multivaloradas","Cada determinante é uma superchave da tabela"],g:1,exp:"2FN: está na 1FN + todo atributo não-chave depende TOTALMENTE da chave primária composta (nenhum atributo depende de apenas parte da chave). Só é relevante para tabelas com PK composta."},
+      {q:"Qual propriedade ACID garante que, se uma transação é confirmada, seus efeitos persistem mesmo em caso de falha do sistema?",ops:["Atomicidade","Consistência","Isolamento","Durabilidade"],g:3,exp:"Durabilidade: após um COMMIT, os dados são permanentemente gravados. Mesmo que o sistema falhe logo após o commit, os dados são recuperados. Implementada por write-ahead logging (WAL)."},
+      {q:"Qual é a principal vantagem do armazenamento orientado a colunas do SAP HANA para operações analíticas?",ops:["Facilita operações DML (INSERT/UPDATE/DELETE)","Permite alta compressão e leitura eficiente de poucos atributos de muitos registros","É mais eficiente para leitura de registros completos (OLTP linha por linha)","Garante isolamento de transações ACID"],g:1,exp:"Column Store: dados de mesma coluna ficam contíguos em memória. Para queries analíticas (SUM, AVG, GROUP BY em 2–3 colunas de milhões de linhas), apenas as colunas necessárias são lidas — menor I/O e alta compressão."}
+    ]
+  },
+  {
+    id:'ms8',titulo:'Mini 8 – Scrum, Kanban e PMBOK',subtitulo:'Papéis, cerimônias, artefatos Scrum, Kanban e gestão de projetos',prio:'MUITO ALTA',
+    qs:[
+      {q:"Os três pilares do Scrum, conforme o Scrum Guide, são:",ops:["Comunicação, Colaboração e Comprometimento","Transparência, Inspeção e Adaptação","Velocidade, Qualidade e Entrega Contínua","Backlog, Sprint e Retrospectiva"],g:1,exp:"3 Pilares Empíricos do Scrum: Transparência (o processo e o trabalho devem ser visíveis), Inspeção (inspecionar regularmente os artefatos e o progresso), Adaptação (ajustar quando há desvio inaceitável). Baseado em processo empírico."},
+      {q:"No Scrum, quais são os três papéis (accountabilities) definidos pelo Scrum Guide 2020?",ops:["Project Manager, Tech Lead e Business Analyst","Product Owner, Scrum Master e Developers (Time de Desenvolvimento)","Sponsor, Product Manager e QA Lead","Arquiteto, Desenvolvedor e Testador"],g:1,exp:"3 Accountabilities no Scrum 2020: Product Owner (maximiza valor do produto, gerencia o Product Backlog), Scrum Master (facilita o Scrum, remove impedimentos) e Developers (criam o incremento — cross-functional, auto-organizados)."},
+      {q:"O 'Incremento' no Scrum é definido como:",ops:["A soma de todas as User Stories criadas no Sprint","Um produto totalmente finalizado e distribuído em produção ao final de cada Sprint","A soma de todos os itens do Product Backlog concluídos em um Sprint MAIS os incrementos anteriores — devendo satisfazer a Definition of Done","O relatório de progresso apresentado na Sprint Review"],g:2,exp:"Incremento: produto cumulativo — cada Sprint adiciona ao incremento anterior. DEVE satisfazer a Definition of Done (DoD). Pode ser entregue ao usuário ou não, mas DEVE estar em condição de ser entregue."},
+      {q:"A 'Definition of Done' (DoD) no Scrum é:",ops:["Uma lista de critérios de aceitação específicos de uma User Story","Um entendimento compartilhado formal de quando um item do Product Backlog está completo — aplicado a todos os itens e garantindo qualidade e transparência","O documento de requisitos do projeto","A estimativa de pontos de função de cada incremento"],g:1,exp:"DoD: compromisso que define o estado em que o Incremento deve estar para ser considerado pronto (ex: código desenvolvido, revisado, testado, documentado, deployado em QA). É consistente para TODOS os itens."},
+      {q:"O Kanban, como método de gestão do fluxo de trabalho, tem como princípio fundamental:",ops:["Usar Sprints de 2 semanas como unidade de trabalho","Visualizar o fluxo de trabalho em um quadro, limitar o trabalho em progresso (WIP limits) e gerenciar o fluxo para maximizar a entrega de valor","Ter reuniões diárias obrigatórias de no máximo 15 minutos","Priorizar o backlog baseado em pontos de história (story points)"],g:1,exp:"4 Princípios Kanban: Visualizar o fluxo (board), Limitar o WIP (evita sobrecarga e identifica gargalos), Gerenciar o Fluxo (medir e otimizar — lead time, cycle time), Tornar as políticas explícitas."},
+      {q:"O 'Lead Time' no Kanban é definido como:",ops:["O tempo que a equipe leva para desenvolver tecnicamente um item","O tempo total desde que um item é solicitado/criado no backlog até ser entregue ao cliente (do pedido à entrega)","A velocidade do time medida em pontos de história por Sprint","O tempo médio das reuniões de planejamento"],g:1,exp:"Lead Time: tempo total do ponto de vista do cliente — desde que o item entra na fila até ser entregue. Cycle Time: tempo desde que o trabalho COMEÇA até ser concluído. Lead Time ≥ Cycle Time."},
+      {q:"Qual é a principal diferença entre Scrum e Kanban em relação ao gerenciamento do fluxo de trabalho?",ops:["Scrum é para projetos de TI; Kanban é exclusivo para manufatura","Scrum organiza o trabalho em Sprints com duração fixa e entregáveis comprometidos; Kanban tem fluxo contínuo sem iterações fixas e foco em otimizar o fluxo existente","Kanban exige cerimônias formais; Scrum não tem reuniões","Scrum usa WIP Limits; Kanban usa velocity"],g:1,exp:"Scrum: timeboxed (Sprints fixos), comprometimento de backlog, papéis definidos, cerimônias obrigatórias. Kanban: fluxo contínuo, sem iterações, sem papéis definidos, sem cerimônias obrigatórias. Scrumban: híbrido."},
+      {q:"Os 5 grupos de processos do PMBOK (6ª ed.) são:",ops:["Iniciação, Requisitos, Desenvolvimento, Teste e Encerramento","Iniciação, Planejamento, Execução, Monitoramento e Controle, e Encerramento","Concepção, Análise, Projeto, Implementação e Manutenção","Escopo, Tempo, Custo, Qualidade e Risco"],g:1,exp:"5 Grupos de Processos PMBOK 6ª: Iniciação (autorizar e definir), Planejamento (definir como fazer), Execução (realizar o trabalho), Monitoramento e Controle (acompanhar e ajustar), Encerramento (formalizar a conclusão)."},
+      {q:"No Gerenciamento do Valor Agregado (EVM), um CPI (Cost Performance Index) igual a 0,80 indica:",ops:["O projeto está 20% adiantado no cronograma","Para cada R$1,00 gasto no projeto, apenas R$0,80 de valor está sendo entregue — o projeto está 20% acima do orçamento planejado","O projeto está 80% concluído","O projeto está economizando 20% do orçamento"],g:1,exp:"CPI = EV/AC (Earned Value / Actual Cost). CPI < 1: extrapolando o orçamento (CPI=0,80 → 20% acima). CPI > 1: dentro do orçamento. SPI = EV/PV (Schedule Performance Index)."},
+      {q:"O Método do Caminho Crítico (CPM) em gerenciamento de projetos identifica:",ops:["As atividades com maior custo no projeto","A sequência mais longa de atividades dependentes que determina a duração mínima do projeto — qualquer atraso em atividade do caminho crítico atrasa o projeto inteiro","As atividades que podem ser paralelizadas para reduzir custo","Os riscos mais prováveis do projeto"],g:1,exp:"CPM: identifica o caminho crítico — sequência de atividades com folga zero (zero float). Duração do caminho crítico = duração mínima do projeto. Atividades fora do caminho crítico têm folga (podem atrasar sem comprometer o prazo final)."}
+    ]
+  }
+];
+
+let miniAtual=null, miniIdx=0, miniRespostas={}, miniStarted=false;
+
+function renderMiniList(){
+  const el=document.getElementById('mini-lista');
+  el.innerHTML=MINI_DATA.map(m=>`
+    <div class="mini-card">
+      <div class="mini-info">
+        <h3>${m.titulo}</h3>
+        <p>${m.subtitulo}</p>
+        <span class="badge-prio badge-prio-${m.prio==='MUITO ALTA'?'muitoalta':'alta'}">${m.prio} · 10 questões</span>
+      </div>
+      <button class="btn-iniciar" onclick="iniciarMini('${m.id}')">▶ Iniciar</button>
+    </div>
+  `).join('');
+}
+
+function iniciarMini(id){
+  miniAtual=JSON.parse(JSON.stringify(MINI_DATA.find(m=>m.id===id)));
+  miniIdx=0; miniRespostas={}; miniStarted=true;
+  document.getElementById('mini-lista').style.display='none';
+  document.getElementById('mini-ativo').classList.add('show');
+  document.getElementById('mini-titulo').textContent=miniAtual.titulo;
+  document.getElementById('mini-subtitulo').textContent=miniAtual.subtitulo;
+  document.getElementById('mini-resultado').classList.remove('show');
+  document.getElementById('mini-corpo').style.display='block';
+  renderQuestaoMini();
+}
+
+function renderQuestaoMini(){
+  const q=miniAtual.qs[miniIdx];
+  const total=miniAtual.qs.length;
+  document.getElementById('mini-sec-label').textContent=`Questão ${miniIdx+1} de ${total}`;
+  document.getElementById('mini-prog-bar').style.width=`${((miniIdx)/total)*100}%`;
+  document.getElementById('mini-pergunta').textContent=`Q${miniIdx+1}. ${q.q}`;
+  document.getElementById('mini-exp').classList.remove('show');
+  document.getElementById('btn-mini-prox').style.display='none';
+  const ops=document.getElementById('mini-ops');
+  ops.innerHTML=q.ops.map((o,i)=>`
+    <button class="ex-op" data-idx="${i}">
+      <span style="font-weight:700;min-width:18px">${String.fromCharCode(65+i)})</span>
+      <span>${o}</span>
+    </button>
+  `).join('');
+  ops.querySelectorAll('.ex-op').forEach((btn,i)=>{
+    btn.addEventListener('click',()=>responderMini(i));
+  });
+}
+
+function responderMini(idx){
+  if(miniRespostas[miniIdx]!==undefined) return;
+  const q=miniAtual.qs[miniIdx];
+  miniRespostas[miniIdx]=idx;
+  document.querySelectorAll('#mini-ops .ex-op').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.g) b.classList.add('correta');
+    else if(i===idx) b.classList.add('errada');
+  });
+  document.getElementById('mini-exp').textContent=q.exp;
+  document.getElementById('mini-exp').classList.add('show');
+  const isLast=miniIdx>=miniAtual.qs.length-1;
+  const btn=document.getElementById('btn-mini-prox');
+  btn.textContent=isLast?'Ver Resultado →':'Próxima →';
+  btn.style.display='inline-block';
+}
+
+function avancarMini(){
+  miniIdx++;
+  if(miniIdx>=miniAtual.qs.length){finalizarMini();return;}
+  renderQuestaoMini();
+}
+
+function falarMini(){
+  falar(document.getElementById('mini-pergunta').textContent);
+}
+
+function finalizarMini(){
+  document.getElementById('mini-corpo').style.display='none';
+  let certas=0;
+  miniAtual.qs.forEach((q,i)=>{if(miniRespostas[i]===q.g) certas++;});
+  const total=miniAtual.qs.length;
+  const pct=Math.round(certas/total*100);
+  document.getElementById('mini-res-num').textContent=`${certas}/${total}`;
+  document.getElementById('mini-res-label').textContent=`${pct}% de aproveitamento`;
+  document.getElementById('mini-prog-bar').style.width='100%';
+  // revisão detalhada
+  const rev=document.getElementById('mini-res-revisao');
+  rev.innerHTML=miniAtual.qs.map((q,i)=>{
+    const acertou=miniRespostas[i]===q.g;
+    const cor=acertou?'#dbeafe':'#fee2e2';
+    const bordaCor=acertou?'#0057b8':'#dc2626';
+    return `<div style="background:${cor};border-left:4px solid ${bordaCor};border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px;font-size:.8rem">
+      <div style="font-weight:700;margin-bottom:4px">${acertou?'✓':'✗'} Q${i+1}. ${q.q.substring(0,80)}${q.q.length>80?'...':''}</div>
+      <div style="color:#374151">${acertou?'Acertou!':'Gabarito: '+String.fromCharCode(65+q.g)+') '+q.ops[q.g]}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('mini-resultado').classList.add('show');
+  salvarResultadoSimulado(certas, total);
+}
+
+function voltarMini(){
+  document.getElementById('mini-ativo').classList.remove('show');
+  document.getElementById('mini-lista').style.display='grid';
+  miniAtual=null; miniStarted=false;
 }
 
 // ===================== INIT =====================
